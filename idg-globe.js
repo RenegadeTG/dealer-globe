@@ -65,6 +65,8 @@ var STYLE = [
 "#idg-dealer-globe #idgg-pick .ph{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}",
 "#idg-dealer-globe #idgg-pick .pi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:9px 10px;cursor:pointer}",
 "#idg-dealer-globe #idgg-pick .pi:hover,#idg-dealer-globe #idgg-pick .pi:focus-visible{background:var(--sunk)}",
+"#idg-dealer-globe #idgg-pick .pl{color:var(--ink);text-decoration:none;font-weight:600;font-size:13.5px}",
+"#idg-dealer-globe #idgg-pick .pl svg{width:16px;height:16px;flex:none}",
 "#idg-dealer-globe #idgg-pick .pi b{display:block;font-weight:600;font-size:13.5px}",
 "#idg-dealer-globe #idgg-pick .pi small{display:block;color:var(--muted);font-size:12px}",
 "#idg-dealer-globe .ship{border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}",
@@ -114,7 +116,7 @@ ROOT.innerHTML =
 '  </div>' +
 '  <div id="idgg-card" hidden></div>' +
 '  <div id="idgg-list"><div class="empty">Loading dealers\u2026</div></div>' +
-'  <div class="links"><span class="lbl">Irregular Design Group</span><a href="https://irregulardesigngroup.com/" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>Website</a><a href="https://www.instagram.com/irregulardesigngroup/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="https://www.youtube.com/@IrregularDesignGroup" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.3v5.4l4.7-2.7z" fill="currentColor" stroke="none"/></svg>YouTube</a></div>' +
+'  <div class="links"><span class="lbl">Irregular Design Group</span><a href="https://irregulardesigngroup.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>Website</a><a href="https://www.instagram.com/irregulardesigngroup/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="https://www.youtube.com/@IrregularDesignGroup" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.3v5.4l4.7-2.7z" fill="currentColor" stroke="none"/></svg>YouTube</a></div>' +
 ' </aside>' +
 '</div>';
 
@@ -345,6 +347,8 @@ function hitAt(e) {
     const dd = Math.hypot(s.x - x, s.y - y) - (it.kind === "many" ? 6 : 0);
     if (dd < bd) { bd = dd; best = it; }
   }
+  /* the IDG diamond at HQ is clickable too and wins ties, since it's drawn on top */
+  if (hq.userData.m) { const s = screenOf({ tip: hq.userData.m.position }, r); if (s && Math.hypot(s.x - x, s.y - y) < R + 4) return { kind: "hq" }; }
   return best;
 }
 function hoverAt(e) {
@@ -352,13 +356,14 @@ function hoverAt(e) {
   canvas.style.cursor = it ? "pointer" : "";
   if (!it) { tip.hidden = true; return; }
   const r = canvas.getBoundingClientRect();
-  tip.innerHTML = it.kind === "one" ? `<b>${esc(it.ds[0].name)}</b> \u00b7 ${esc(it.ds[0].city)}, ${esc(it.ds[0].state)}` : `<b>${it.ds.length} dealers</b> \u00b7 click to see them`;
+  tip.innerHTML = it.kind === "hq" ? `<b>Irregular Design Group</b> \u00b7 click for website &amp; socials` : it.kind === "one" ? `<b>${esc(it.ds[0].name)}</b> \u00b7 ${esc(it.ds[0].city)}, ${esc(it.ds[0].state)}` : `<b>${it.ds.length} dealers</b> \u00b7 click to see them`;
   tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.hidden = false;
 }
 function pickAt(e) {
   const it = hitAt(e);
   if (!it) { closePick(); return; }
   $("#tip").hidden = true;
+  if (it.kind === "hq") { openHQ(e); return; }
   if (it.kind === "one") { closePick(); select(it.ds[0], true); return; }
   /* small group or already zoomed all the way in: list them; otherwise zoom into the group */
   if (it.ds.length <= 6 || target.dist <= MIN_D + 0.03) { openPick(it, e); return; }
@@ -371,6 +376,15 @@ function openPick(it, e) {
   const el = $("#pick"), r = stage.getBoundingClientRect();
   const list = it.ds.slice().sort((a, b) => a.name.localeCompare(b.name));
   el.innerHTML = `<div class="ph">${list.length} dealers here</div>` + list.map(d => `<button type="button" class="pi" data-id="${esc(d.id)}"><span class="dot" style="background:${colorOf(d)}"></span><span><b>${esc(d.name)}</b><small>${esc(d.city)}, ${esc(d.state)}</small></span></button>`).join("");
+  el.hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x = e.clientX - r.left + 14, y = e.clientY - r.top - h / 2;
+  if (x + w > r.width - 8) x = e.clientX - r.left - w - 14;
+  el.style.left = Math.max(8, x) + "px"; el.style.top = Math.max(8, Math.min(r.height - h - 8, y)) + "px";
+}
+function openHQ(e) {
+  const el = $("#pick"), r = stage.getBoundingClientRect();
+  el.innerHTML = `<div class="ph">Irregular Design Group</div>` + ROOT.querySelector(".links").innerHTML.replace(/<span class="lbl">.*?<\/span>/, "").replace(/<a /g, '<a class="pi pl" ');
   el.hidden = false;
   const w = el.offsetWidth, h = el.offsetHeight;
   let x = e.clientX - r.left + 14, y = e.clientY - r.top - h / 2;
@@ -492,6 +506,7 @@ function select(d, fly) {
 }
 function refilter() { if (S.sel && !visible().includes(S.sel)) select(null); renderChips(); buildMarks(); renderList(); }
 ROOT.addEventListener("click", e => {
+  if (e.target.closest(".pl")) { closePick(); return; }
   const pi = e.target.closest(".pi"); if (pi) { closePick(); select(S.dealers.find(d => d.id === pi.dataset.id), true); return; }
   const chip = e.target.closest(".chip");
   if (chip && chip.dataset.t) { S.show[chip.dataset.t] = !S.show[chip.dataset.t]; refilter(); return; }
@@ -524,6 +539,7 @@ async function load() {
     const r = await fetch(FEED_URL, { cache: "no-store" }); if (!r.ok) throw new Error(r.status);
     const feed = await r.json();
     S.dealers = (feed.dealers || []).filter(d => isFinite(d.lat) && isFinite(d.lng) && d.locator !== false);
+    for (const d of S.dealers) delete d.shipment; /* shipment tracking removed from the globe */
     S.updated = feed.updated; if (feed.origin && isFinite(feed.origin.lat)) ORIGIN = feed.origin; buildHQ();
     $("#updated").textContent = feed.updated ? "Updated " + new Date(feed.updated).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
     renderChips(); renderLegend(); buildMarks(); renderList();
